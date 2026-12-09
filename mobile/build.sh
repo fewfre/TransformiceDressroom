@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 # Builds the Android APK. Usage: AIR_SDK=/path/to/AIRSDK ./mobile/build.sh [debug|release]
+# Optional: ARCH=armv7|armv8|x86|x64|all (default: SDK default; use x64 for the emulator).
+# Optional: ANDROID_SDK (defaults to ~/Android/Sdk; needs platform-tools/adb).
 # Requires: Harman AIR SDK (with Android runtime), Java 11+, and (for packaging) the Android SDK platform-tools.
 set -euo pipefail
 
@@ -28,9 +30,10 @@ fi
 
 # 3) Package. `resources/` is bundled so Fewf.swfUrlBase="" resolves to app:/resources/...
 TARGET=apk-debug; [ "$MODE" = release ] && TARGET=apk-captive-runtime
-"$AIR_SDK/bin/adt" -package -target "$TARGET" \
+"$AIR_SDK/bin/adt" -package -target "$TARGET" ${ARCH:+-arch "$ARCH"} \
 	-storetype pkcs12 -keystore "$STORE" -storepass password \
 	"$OUT/TransformiceDressroom.apk" "$HERE/application.xml" \
+	-platformsdk "${ANDROID_SDK:-$HOME/Android/Sdk}" \
 	-C "$OUT" dressroom.swf \
 	-C "$ROOT" resources
 
